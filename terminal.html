@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ФСБ РОССИИ — ТАКТИЧЕСКИЙ ТЕРМИНАЛ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@300;400;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --bg-deep:#050608; --bg-dark:#0a0c10; --bg-panel:#111419; --bg-card:#161a1f;
+  --steel:#2a3038; --accent:#d4af37; --accent-2:#f0d77a; --accent-dim:#7a6420;
+  --red-alert:#ff3333; --yellow-warn:#ffcc00; --orange-caut:#ff9800; --green-safe:#4caf50;
+  --text-main:#e0e4ea; --text-dim:#606b7a; --border:#2a3038;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Rajdhani',sans-serif; background-color:var(--bg-deep); color:var(--text-main);
+  cursor:none; overflow-x:hidden; min-height:100vh;
+}
+::selection{background:var(--accent);color:#000}
+
+#cursor{position:fixed;width:28px;height:28px;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .12s,height .12s,opacity .2s}
+#cursor::before,#cursor::after,#cursor .c-bl,#cursor .c-br{content:'';position:absolute;width:8px;height:8px;border-color:var(--accent);border-style:solid;transition:all .12s ease}
+#cursor::before{top:0;left:0;border-width:2px 0 0 2px}
+#cursor::after{top:0;right:0;border-width:2px 2px 0 0}
+#cursor .c-bl{bottom:0;left:0;border-width:0 0 2px 2px}
+#cursor .c-br{bottom:0;right:0;border-width:0 2px 2px 0}
+#cursor .c-dot{position:absolute;top:50%;left:50%;width:3px;height:3px;background:var(--accent);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 6px var(--accent)}
+body.cursor-hover #cursor{width:42px;height:42px}
+body.cursor-hover #cursor::before{top:-4px;left:-4px}
+body.cursor-hover #cursor::after{top:-4px;right:-4px}
+body.cursor-hover #cursor .c-bl{bottom:-4px;left:-4px}
+body.cursor-hover #cursor .c-br{bottom:-4px;right:-4px}
+
+#noise-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:0.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:noise-shift .25s steps(4) infinite}
+@keyframes noise-shift{0%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-2px,3px)}100%{transform:translate(2px,-2px)}}
+#scanlines{position:fixed;inset:0;z-index:9001;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.10) 2px,rgba(0,0,0,0.10) 4px)}
+#vignette{position:fixed;inset:0;z-index:9002;pointer-events:none;box-shadow:inset 0 0 200px 40px rgba(0,0,0,0.85);background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,0.4) 100%)}
+#flicker{position:fixed;inset:0;z-index:9003;pointer-events:none;background:var(--accent);opacity:0;mix-blend-mode:overlay;animation:crt-flicker 6s infinite}
+@keyframes crt-flicker{0%,96%,100%{opacity:0}97%{opacity:.02}98%{opacity:.05}99%{opacity:.01}}
+#glitch-bar{position:fixed;z-index:9004;pointer-events:none;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;animation:glitch-sweep 8s infinite}
+@keyframes glitch-sweep{0%{top:-2px;opacity:0}5%{opacity:.6}95%{opacity:.4}100%{top:100vh;opacity:0}}
+
+#boot-screen{position:fixed;inset:0;z-index:8000;background:#04060a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font-family:'Share Tech Mono',monospace}
+#boot-screen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,120,0.02) 3px,rgba(0,255,120,0.02) 4px);pointer-events:none}
+.boot-classified{position:absolute;top:24px;left:50%;transform:translateX(-50%);border:1px solid var(--red-alert);color:var(--red-alert);font-size:11px;letter-spacing:.4em;padding:6px 18px;animation:blink-red 1.2s step-end infinite}
+.boot-emblem{width:130px;height:130px;position:relative;animation:emblem-pulse 1.1s ease infinite alternate}
+.boot-emblem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(212,175,55,.7)) brightness(1.05)}
+@keyframes emblem-pulse{from{filter:drop-shadow(0 0 8px var(--accent-dim))}to{filter:drop-shadow(0 0 30px var(--accent))}}
+.boot-mw{width:min(560px,90vw);text-align:left}
+.boot-mw-title{color:#9fb3c9;font-size:12px;letter-spacing:.3em;margin-bottom:4px}
+.boot-mw-title b{color:var(--accent)}
+.boot-log{font-size:12px;color:#7d8da0;min-height:150px;letter-spacing:.06em}
+.boot-line{opacity:0;transform:translateX(-8px);transition:opacity .12s,transform .12s;margin:3px 0;display:flex;justify-content:space-between}
+.boot-line.show{opacity:1;transform:none}
+.boot-line .lbl{color:#8fa2b6}.boot-line .ok{color:var(--green-safe)}.boot-line .pend{color:var(--yellow-warn)}
+.boot-progress{width:min(560px,90vw);height:14px;background:#0c1118;border:1px solid var(--steel);position:relative;overflow:hidden}
+.boot-progress-fill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--accent-dim) 0,var(--accent-dim) 10px,var(--accent) 10px,var(--accent) 12px);transition:width .25s linear}
+.boot-pct{font-size:12px;color:var(--accent);letter-spacing:.2em}
+.boot-mw-foot{color:#566378;font-size:11px;letter-spacing:.25em}
+
+#pin-screen{position:fixed;inset:0;z-index:7000;background:rgba(5,6,8,.96);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.pin-panel{background:var(--bg-panel);border:1px solid var(--border);border-top:2px solid var(--accent);padding:40px 48px;width:380px;position:relative;box-shadow:0 0 50px rgba(0,0,0,.85),0 0 1px var(--accent) inset;animation:pin-appear .3s ease}
+@keyframes pin-appear{from{transform:translateY(-20px);opacity:0}to{transform:none;opacity:1}}
+.pin-header{text-align:center;margin-bottom:28px}
+.pin-header .pin-logo{width:60px;height:60px;margin:0 auto 16px;display:block;object-fit:contain;filter:drop-shadow(0 0 14px var(--accent-dim))}
+.pin-header h2{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.2em;color:var(--text-main);font-weight:400}
+.pin-header h3{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.15em;color:var(--text-dim);font-weight:300;margin-top:4px}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin-bottom:24px}
+.pin-dot{width:14px;height:14px;border:1px solid var(--steel);background:transparent;transition:all .1s}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px var(--accent-dim)}
+.pin-dot.error{border-color:var(--red-alert);background:var(--red-alert);animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.pin-key{background:var(--bg-card);border:1px solid var(--border);color:var(--text-main);font-family:'Oswald',sans-serif;font-size:18px;font-weight:600;padding:14px 0;cursor:none;letter-spacing:.1em;transition:all .08s}
+.pin-key:hover{background:var(--steel);border-color:var(--accent-dim);color:var(--accent)}
+.pin-key:active{transform:scale(.96)}
+.pin-key.danger{border-color:var(--red-alert);color:var(--red-alert)}
+.pin-status{font-family:'Share Tech Mono',monospace;font-size:11px;text-align:center;color:var(--text-dim);letter-spacing:.1em;min-height:18px}
+.pin-status.error{color:var(--red-alert)} .pin-status.warning{color:var(--accent)}
+.pin-lockout{display:none;text-align:center}
+.pin-lockout-timer{font-family:'Share Tech Mono',monospace;font-size:36px;color:var(--red-alert);animation:blink-red 1s step-end infinite}
+@keyframes blink-red{50%{opacity:.4}}
+.pin-lockout-msg{font-size:12px;color:var(--red-alert);letter-spacing:.12em;margin-top:8px;font-family:'Share Tech Mono',monospace}
+.corner-tl,.corner-tr,.corner-bl,.corner-br{position:absolute;width:12px;height:12px;border-color:var(--accent-dim);border-style:solid}
+.corner-tl{top:8px;left:8px;border-width:1px 0 0 1px}.corner-tr{top:8px;right:8px;border-width:1px 1px 0 0}
+.corner-bl{bottom:8px;left:8px;border-width:0 0 1px 1px}.corner-br{bottom:8px;right:8px;border-width:0 1px 1px 0}
+
+#main-site{display:none}#main-site.visible{display:block}
+
+.hero{position:relative;background:var(--bg-dark);border-bottom:1px solid var(--border);padding:0 60px;overflow:hidden;min-height:200px;display:flex;align-items:center}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 100% at 70% 50%,rgba(212,175,55,.06) 0%,transparent 70%),repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(212,175,55,.018) 80px,rgba(212,175,55,.018) 81px);pointer-events:none}
+.hero::after{content:'';position:absolute;top:-50%;left:-60%;width:50%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transform:rotate(20deg);animation:sheen 7s linear infinite;pointer-events:none}
+@keyframes sheen{0%{left:-60%}60%,100%{left:160%}}
+.hero-content{display:flex;align-items:center;gap:40px;position:relative;z-index:1;width:100%}
+.hero-emblem{width:130px;height:130px;flex-shrink:0;filter:drop-shadow(0 0 18px rgba(212,175,55,.5));animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-text{flex:1}
+.hero-title{font-family:'Oswald',sans-serif;font-size:40px;font-weight:700;color:var(--text-main);letter-spacing:.08em;line-height:1.1;text-shadow:0 0 30px rgba(212,175,55,.25);position:relative}
+.hero-title .cursor-type{display:inline-block;border-bottom:3px solid var(--accent);animation:blink-cursor .7s step-end infinite;width:20px;margin-left:2px;vertical-align:bottom}
+@keyframes blink-cursor{50%{opacity:0}}
+.hero-sub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:.25em;margin-top:8px}
+.hero-meta{display:flex;gap:24px;margin-top:16px;flex-wrap:wrap}
+.hero-meta-item{font-size:11px;color:var(--text-dim);font-family:'Share Tech Mono',monospace;letter-spacing:.1em}
+.hero-meta-item span{color:var(--accent)}
+.hero-banner{position:absolute;top:0;right:60px;display:flex;gap:6px;z-index:2}
+.banner-flag{width:18px;height:56px;background:linear-gradient(180deg,var(--accent),var(--accent-dim));clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);box-shadow:0 4px 12px rgba(0,0,0,.6);animation:flag-sway 3s ease-in-out infinite}
+.banner-flag:nth-child(2){animation-delay:.4s;background:linear-gradient(180deg,#c0c7d0,#5a626c)}
+.banner-flag:nth-child(3){animation-delay:.8s}
+@keyframes flag-sway{0%,100%{transform:skewX(0)}50%{transform:skewX(-5deg)}}
+@keyframes glitch-h{0%,95%,100%{clip-path:none;transform:none}96%{clip-path:polygon(0 30%,100% 30%,100% 36%,0 36%);transform:translate(-3px,0)}97%{clip-path:polygon(0 65%,100% 65%,100% 72%,0 72%);transform:translate(3px,0)}98%{clip-path:none;transform:none}}
+.hero-title{animation:glitch-h 12s infinite}
+
+nav.kpc-nav{background:linear-gradient(180deg,#1a1e24 0%,#0d0f12 100%);border-top:1px solid var(--accent-dim);border-bottom:2px solid var(--accent);padding:0;position:sticky;top:0;z-index:100;box-shadow:0 6px 24px rgba(0,0,0,.7)}
+.nav-inner{display:flex;align-items:stretch;width:100%;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-link{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--text-dim);text-decoration:none;padding:18px 24px;display:flex;align-items:center;gap:10px;border-right:1px solid #1c2127;transition:color .2s,background .2s;position:relative;text-transform:uppercase;white-space:nowrap}
+.nav-link::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent);box-shadow:0 0 8px var(--accent);transition:width .25s ease}
+.nav-link:hover,.nav-link.active{color:var(--accent);background:rgba(212,175,55,.07);text-shadow:0 0 6px rgba(212,175,55,.6)}
+.nav-link:hover::after,.nav-link.active::after{width:100%}
+.nav-indicator{width:7px;height:7px;background:var(--green-safe);border-radius:50%;box-shadow:0 0 6px var(--green-safe);animation:pulse-dot 2s ease infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.nav-clock{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.15em;padding:0 24px;display:flex;align-items:center;white-space:nowrap;border-left:1px solid #1c2127}
+
+.main-wrapper{display:flex;position:relative;margin-right:0;transition:margin-right .3s}
+.main-wrapper.panel-open{margin-right:340px}
+.content-area{flex:1;padding:0 60px 80px;min-width:0}
+
+.section{padding:56px 0;border-bottom:1px solid var(--border);position:relative}
+.section-header{display:flex;align-items:center;gap:16px;margin-bottom:34px}
+.section-num{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent-dim);letter-spacing:.2em;border:1px solid var(--accent-dim);padding:3px 8px}
+.section-title{font-family:'Oswald',sans-serif;font-size:23px;font-weight:700;color:var(--text-main);letter-spacing:.12em}
+.section-line{flex:1;height:1px;background:linear-gradient(90deg,var(--accent-dim),transparent)}
+.section-tag{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.15em;border:1px solid var(--border);padding:3px 8px}
+
+.leadership-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.leader-card{background:linear-gradient(180deg,var(--bg-card),#0e1116);border:1px solid var(--border);padding:26px 20px;text-align:center;transition:all .25s;position:relative;overflow:hidden}
+.leader-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .25s}
+.leader-card:hover::before{opacity:1}
+.leader-card:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.leader-avatar{width:130px;height:130px;border-radius:50%;border:2px solid var(--steel);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1c222a,#0a0c10)}
+.leader-avatar img{width:100%;height:100%;object-fit:cover}
+.leader-name{font-family:'Oswald',sans-serif;font-size:18px;color:var(--text-main);margin-bottom:4px;letter-spacing:.05em}
+.leader-rank{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+.leader-role{font-size:13px;color:var(--text-dim);line-height:1.5}
+.leader-clr{margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--green-safe);letter-spacing:.15em;border:1px solid rgba(76,175,80,.4);display:inline-block;padding:2px 8px}
+
+.norm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.norm-card{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--accent-dim);padding:20px 22px;position:relative;overflow:hidden;transition:all .22s;text-decoration:none;display:block}
+.norm-card::after{content:'⟶';position:absolute;top:18px;right:18px;color:var(--accent-dim);font-family:'Share Tech Mono',monospace;transition:all .22s;opacity:0}
+.norm-card:hover::after{opacity:1;transform:translateX(3px);color:var(--accent)}
+.norm-card:hover{border-left-color:var(--accent);background:var(--bg-panel);transform:translateX(3px)}
+.norm-tag{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:.18em;margin-bottom:8px}
+.norm-card h4{font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;letter-spacing:.1em;color:var(--accent);margin-bottom:8px}
+.norm-card p{font-size:13px;color:var(--text-dim);line-height:1.6}
+
+.dept-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.dept-item{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--accent-dim);padding:18px 20px;display:flex;align-items:center;gap:16px;transition:all .18s;cursor:none}
+.dept-item:hover{background:var(--bg-panel);border-left-color:var(--accent);transform:translateY(-2px)}
+.dept-num{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--accent-dim);min-width:34px}
+.dept-info h4{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.06em;color:var(--text-main)}
+.dept-info p{font-size:12px;color:var(--text-dim);margin-top:3px;line-height:1.4}
+.dept-badge{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent);border:1px solid var(--accent-dim);padding:3px 8px;letter-spacing:.1em;align-self:flex-start}
+
+.codes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.code-card{background:var(--bg-card);border:1px solid var(--border);padding:14px 16px;display:flex;flex-direction:column;gap:8px;transition:all .18s;border-left:3px solid var(--steel)}
+.code-card:hover{background:var(--bg-panel);transform:translateY(-2px)}
+.code-card.lvl-red{border-left-color:var(--red-alert)}
+.code-card.lvl-orange{border-left-color:var(--orange-caut)}
+.code-card.lvl-yellow{border-left-color:var(--yellow-warn)}
+.code-card.lvl-green{border-left-color:var(--green-safe)}
+.code-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.code-name{font-family:'Oswald',sans-serif;font-size:15px;color:var(--accent);letter-spacing:.06em}
+.code-desc{font-size:12px;color:var(--text-dim);line-height:1.45}
+.threat-level{display:inline-block;padding:3px 9px;border-radius:2px;font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.level-green{background:rgba(76,175,80,.15);color:var(--green-safe);border:1px solid var(--green-safe)}
+.level-yellow{background:rgba(255,204,0,.15);color:var(--yellow-warn);border:1px solid var(--yellow-warn)}
+.level-orange{background:rgba(255,152,0,.15);color:var(--orange-caut);border:1px solid var(--orange-caut)}
+.level-red{background:rgba(255,51,51,.15);color:var(--red-alert);border:1px solid var(--red-alert);animation:pulse-red 2s infinite}
+@keyframes pulse-red{0%{box-shadow:0 0 0 rgba(255,51,51,0)}50%{box-shadow:0 0 10px rgba(255,51,51,.45)}100%{box-shadow:0 0 0 rgba(255,51,51,0)}}
+
+.training-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.training-card{background:var(--bg-card);border:1px solid var(--border);padding:22px 20px;cursor:none;position:relative;overflow:hidden;transition:all .2s;border-top:2px solid var(--steel)}
+.training-card.tc-red{border-top-color:var(--red-alert)}
+.training-card.tc-yellow{border-top-color:var(--yellow-warn)}
+.training-card.tc-green{border-top-color:var(--green-safe)}
+.training-card.tc-gold{border-top-color:var(--accent)}
+.training-card:hover{background:var(--bg-panel);transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.tc-icon{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--accent-dim);margin-bottom:10px}
+.training-card.tc-red .tc-icon{color:var(--red-alert)}
+.training-card.tc-yellow .tc-icon{color:var(--yellow-warn)}
+.training-card.tc-green .tc-icon{color:var(--green-safe)}
+.tc-title{font-family:'Oswald',sans-serif;font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--text-main);margin-bottom:6px}
+.tc-sub{font-size:11px;color:var(--text-dim);font-family:'Share Tech Mono',monospace;letter-spacing:.06em}
+.tc-arrow{position:absolute;bottom:16px;right:18px;font-family:'Share Tech Mono',monospace;color:var(--accent-dim);font-size:14px;transition:all .2s}
+.training-card:hover .tc-arrow{color:var(--accent);transform:translateX(4px)}
+
+.cabinet-access{background:linear-gradient(135deg,var(--bg-panel),var(--bg-card));border:1px solid var(--border);border-top:2px solid var(--accent);padding:28px;margin-bottom:24px;position:relative;overflow:hidden}
+.cabinet-access::before{content:'';position:absolute;top:0;right:0;width:120px;height:100%;background:radial-gradient(circle at 100% 0,rgba(212,175,55,.08),transparent 70%)}
+.cabinet-access h4{font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+.cabinet-access p{font-size:12px;color:var(--text-dim);margin-bottom:18px;font-family:'Share Tech Mono',monospace;letter-spacing:.05em}
+.cab-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cab-input{flex:1;min-width:200px;background:#0a0c10;border:1px solid var(--steel);color:var(--text-main);font-family:'Share Tech Mono',monospace;font-size:15px;letter-spacing:.15em;padding:13px 16px;outline:none;transition:border-color .2s,box-shadow .2s}
+.cab-input:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-dim),0 0 14px rgba(212,175,55,.2)}
+.cab-btn{background:linear-gradient(180deg,var(--accent),var(--accent-dim));color:#0a0c10;border:none;font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;letter-spacing:.14em;padding:13px 26px;cursor:none;transition:filter .15s,transform .1s}
+.cab-btn:hover{filter:brightness(1.12)}.cab-btn:active{transform:scale(.97)}
+.cab-err{margin-top:14px;color:var(--red-alert);font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:.1em;display:none}
+.cab-err.show{display:block;animation:shake .3s ease}
+.cab-hint{margin-top:12px;font-size:11px;color:var(--text-dim);font-family:'Share Tech Mono',monospace}
+.cab-hint b{color:var(--accent-dim)}
+
+.cabinet-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cabinet-panel{background:var(--bg-card);border:1px solid var(--border);padding:26px}
+.cabinet-panel h4{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.15em;color:var(--accent-dim);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.cabinet-field{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(42,48,56,.5);font-size:13px;gap:12px}
+.cf-label{color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.1em}
+.cf-val{color:var(--text-main);text-align:right}
+.cf-status-active{color:#4aaa4a;font-family:'Share Tech Mono',monospace;font-size:11px}
+.cf-status-active::before{content:'[ '}.cf-status-active::after{content:' ]'}
+
+.pc-head{display:flex;align-items:center;gap:18px;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.pc-avatar{width:80px;height:80px;border-radius:6px;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;color:var(--accent);background:radial-gradient(circle at 50% 30%,#1c222a,#0a0c10);flex-shrink:0}
+.pc-id h3{font-family:'Oswald',sans-serif;font-size:22px;letter-spacing:.06em;color:var(--text-main)}
+.pc-id .pc-call{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.15em;margin-top:4px}
+.pc-id .pc-acc{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);margin-top:4px}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc-stat{background:var(--bg-card);border:1px solid var(--border);padding:14px 16px}
+.pc-stat .pcs-l{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.12em;margin-bottom:6px}
+.pc-stat .pcs-v{font-family:'Oswald',sans-serif;font-size:18px;color:var(--accent);word-break:break-word}
+.pc-bars{margin-top:8px}
+.pc-bar-row{margin-bottom:12px}
+.pc-bar-row .pbl{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);margin-bottom:5px;letter-spacing:.08em}
+.pc-bar{height:8px;background:#0a0c10;border:1px solid var(--steel);overflow:hidden}
+.pc-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent))}
+
+#news-panel{position:fixed;right:-340px;top:0;bottom:0;width:340px;z-index:200;background:var(--bg-panel);border-left:1px solid var(--border);display:flex;flex-direction:column;transition:right .3s ease;box-shadow:-8px 0 30px rgba(0,0,0,.5)}
+#news-panel.open{right:0}
+.news-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-dark)}
+.news-header h3{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.18em;color:var(--text-main)}
+.news-close{background:none;border:1px solid var(--border);color:var(--text-dim);cursor:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;transition:all .15s}
+.news-close:hover{border-color:var(--accent);color:var(--accent)}
+.news-list{flex:1;overflow-y:auto;padding:16px;scrollbar-width:thin}
+.news-item{padding:14px 16px;margin-bottom:8px;background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--accent-dim)}
+.news-item .ni-date{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.1em;margin-bottom:6px;display:flex;justify-content:space-between}
+.news-item .ni-date button{background:none;border:none;color:var(--red-alert);cursor:none;font-family:'Share Tech Mono',monospace;font-size:10px;margin-left:8px}
+.news-item .ni-date button:hover{opacity:0.7}
+.news-item .ni-text{font-size:13px;color:var(--text-dim);line-height:1.5}
+.news-add{padding:16px;border-top:1px solid var(--border);background:var(--bg-dark)}
+.news-textarea{width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-main);font-family:'Rajdhani',sans-serif;font-size:13px;padding:10px 12px;resize:none;height:70px;outline:none}
+.news-textarea:focus{border-color:var(--accent-dim)}
+.news-btn{margin-top:8px;width:100%;background:var(--bg-card);border:1px solid var(--accent-dim);color:var(--accent);cursor:none;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.18em;padding:10px;transition:all .15s}
+.news-btn:hover{background:rgba(212,175,55,.08);border-color:var(--accent)}
+#news-toggle{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:201;background:var(--bg-panel);border:1px solid var(--border);border-right:none;color:var(--text-dim);padding:16px 10px;cursor:none;writing-mode:vertical-rl;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.15em;transition:all .2s;display:flex;align-items:center;gap:8px}
+#news-toggle:hover{color:var(--accent);border-color:var(--accent-dim)}
+#news-toggle .nt-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse-dot 2s ease infinite;writing-mode:horizontal-tb;align-self:center}
+
+.modal-overlay{position:fixed;inset:0;z-index:5000;background:rgba(5,6,8,.95);backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg-panel);border:1px solid var(--border);border-top:3px solid var(--accent);width:100%;max-width:920px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.8);animation:modal-in .2s ease}
+@keyframes modal-in{from{transform:translateY(-20px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{padding:22px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-dark);gap:12px}
+.modal-head h2{font-family:'Oswald',sans-serif;font-size:19px;font-weight:700;letter-spacing:.12em;color:var(--text-main)}
+.modal-head .modal-class{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent-dim);border:1px solid var(--accent-dim);padding:3px 10px;letter-spacing:.15em;margin-left:auto}
+.modal-close{background:none;border:1px solid var(--border);color:var(--text-dim);cursor:none;width:32px;height:32px;font-family:'Share Tech Mono',monospace;font-size:14px;transition:all .15s;flex-shrink:0}
+.modal-close:hover{border-color:var(--red-alert);color:var(--red-alert)}
+.modal-body{padding:36px 40px;max-height:76vh;overflow-y:auto}
+.detail-section{margin-bottom:34px;border-bottom:1px solid var(--border);padding-bottom:26px}
+.detail-section:last-child{border-bottom:none;margin-bottom:0}
+.detail-title{font-family:'Oswald',sans-serif;font-size:17px;color:var(--accent);margin-bottom:16px;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:10px}
+.detail-title::before{content:'//';color:var(--text-dim)}
+.detail-title.dt-red{color:var(--red-alert)}.detail-title.dt-yellow{color:var(--yellow-warn)}.detail-title.dt-green{color:var(--green-safe)}
+.detail-text{font-size:14.5px;line-height:1.75;color:#aab3bf;text-align:justify}
+.detail-list{list-style:none;margin-top:14px}
+.detail-list li{margin-bottom:11px;padding-left:22px;position:relative;font-size:14px;color:#aab3bf;line-height:1.6}
+.detail-list li::before{content:'▸';position:absolute;left:0;color:var(--accent)}
+.warn-box{background:rgba(255,204,0,.08);border-left:4px solid var(--yellow-warn);padding:14px 16px;margin:18px 0;color:var(--yellow-warn);font-weight:600;font-size:13.5px;line-height:1.55}
+.danger-box{background:rgba(255,51,51,.08);border-left:4px solid var(--red-alert);padding:14px 16px;margin:18px 0;color:var(--red-alert);font-weight:700;font-size:13.5px;line-height:1.55}
+.safe-box{background:rgba(76,175,80,.08);border-left:4px solid var(--green-safe);padding:14px 16px;margin:18px 0;color:var(--green-safe);font-weight:600;font-size:13.5px;line-height:1.55}
+.weapon-block{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--accent-dim);padding:16px 20px;margin-bottom:12px}
+.weapon-name{font-family:'Oswald',sans-serif;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.06em;margin-bottom:8px}
+.weapon-specs{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px}
+.ws-item{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.08em}
+.ws-item span{color:var(--accent-dim)}
+.weapon-desc{font-size:13px;color:#aab3bf;line-height:1.55}
+
+footer{background:var(--bg-dark);border-top:1px solid var(--border);padding:24px 60px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.footer-text{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.18em}
+.footer-text b{color:var(--accent-2)}
+.footer-status{display:flex;gap:20px;flex-wrap:wrap}
+.fs-item{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.1em;display:flex;align-items:center;gap:6px}
+.fs-dot{width:5px;height:5px;background:#4aaa4a;border-radius:50%;box-shadow:0 0 5px #4aaa4a}
+
+@media (max-width:768px){
+  .hero{padding:24px 20px} .hero-banner{display:none} .content-area{padding:0 20px 60px}
+  .hero-title{font-size:24px} .hero-emblem{width:80px;height:80px}
+  .cabinet-grid,.pc-grid{grid-template-columns:1fr} footer{padding:16px 20px;flex-direction:column}
+  .modal-body{padding:24px 20px} .nav-clock{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"><span class="c-bl"></span><span class="c-br"></span><div class="c-dot"></div></div>
+<div id="noise-overlay"></div><div id="scanlines"></div><div id="vignette"></div><div id="flicker"></div><div id="glitch-bar"></div>
+
+<div id="boot-screen">
+  <div class="boot-classified">// CLASSIFIED — TOP SECRET //</div>
+  <div class="boot-emblem"><img src="images/gerb.png" alt="Герб"></div>
+  <div class="boot-mw">
+    <div class="boot-mw-title">ESTABLISHING SECURE UPLINK <b>// ФСБ TACTICAL NETWORK</b></div>
+    <div class="boot-log" id="boot-log"></div>
+  </div>
+  <div class="boot-progress"><div class="boot-progress-fill" id="boot-fill"></div></div>
+  <div class="boot-pct" id="boot-pct">0%</div>
+  <div class="boot-mw-foot">AUTH: TIER-1 // ENCRYPTION: AES-512 // NODE: MSK-04</div>
+</div>
+
+<div id="pin-screen">
+  <div class="pin-panel">
+    <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+    <div class="pin-header">
+      <img class="pin-logo" src="images/gerb.png" alt="Герб">
+      <h2>ИДЕНТИФИКАЦИЯ ОПЕРАТОРА</h2>
+      <h3>ВВЕДИТЕ КОД ДОСТУПА — 6 ЗНАКОВ</h3>
+    </div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div id="pin-keypad-wrap">
+      <div class="pin-keypad">
+        <button class="pin-key" onclick="pinInput('1')">1</button><button class="pin-key" onclick="pinInput('2')">2</button><button class="pin-key" onclick="pinInput('3')">3</button>
+        <button class="pin-key" onclick="pinInput('4')">4</button><button class="pin-key" onclick="pinInput('5')">5</button><button class="pin-key" onclick="pinInput('6')">6</button>
+        <button class="pin-key" onclick="pinInput('7')">7</button><button class="pin-key" onclick="pinInput('8')">8</button><button class="pin-key" onclick="pinInput('9')">9</button>
+        <button class="pin-key danger" onclick="pinClear()">CLR</button><button class="pin-key" onclick="pinInput('0')">0</button><button class="pin-key danger" onclick="pinDel()">DEL</button>
+      </div>
+    </div>
+    <div id="pin-lockout-block" class="pin-lockout">
+      <div class="pin-lockout-timer" id="lockout-timer">60</div>
+      <div class="pin-lockout-msg">ДОСТУП ЗАБЛОКИРОВАН — ОЖИДАЙТЕ</div>
+    </div>
+    <div class="pin-status" id="pin-status">ОЖИДАНИЕ ВВОДА...</div>
+  </div>
+</div>
+
+<div id="main-site">
+  <header class="hero">
+    <div class="hero-banner"><div class="banner-flag"></div><div class="banner-flag"></div><div class="banner-flag"></div></div>
+    <div class="hero-content">
+      <img class="hero-emblem" src="images/gerb.png" alt="Герб">
+      <div class="hero-text">
+        <div class="hero-title"><span id="typed-text"></span><span class="cursor-type"></span></div>
+        <div class="hero-sub">ТАКТИЧЕСКИЙ ИНФОРМАЦИОННЫЙ ТЕРМИНАЛ // УРОВЕНЬ ДОСТУПА: ALPHA</div>
+        <div class="hero-meta">
+          <div class="hero-meta-item">КАНАЛ: <span>ЗАШИФРОВАН</span></div>
+          <div class="hero-meta-item">СТАТУС: <span>АКТИВЕН</span></div>
+          <div class="hero-meta-item">ПРОТОКОЛ: <span>AES-512</span></div>
+          <div class="hero-meta-item">УЗЕЛ: <span>MSK-04</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="kpc-nav">
+    <div class="nav-inner" id="nav-inner">
+      <a class="nav-link" href="#leadership"><span class="nav-indicator"></span>РУКОВОДСТВО</a>
+      <a class="nav-link" href="#norms"><span class="nav-indicator"></span>НОРМАТИВЫ</a>
+      <a class="nav-link" href="#depts"><span class="nav-indicator"></span>СТРУКТУРА</a>
+      <a class="nav-link" href="#codes"><span class="nav-indicator"></span>КОДЫ СБОРА</a>
+      <a class="nav-link" href="#training"><span class="nav-indicator"></span>УЧЕБНОЕ ПОСОБИЕ</a>
+      <a class="nav-link" href="#cabinet"><span class="nav-indicator"></span>КАБИНЕТ</a>
+      <div class="nav-clock" id="nav-clock">--:--:--</div>
+    </div>
+  </nav>
+
+  <div class="main-wrapper" id="main-wrapper">
+  <div class="content-area">
+
+    <section class="section" id="leadership">
+      <div class="section-header"><span class="section-num">00</span><h2 class="section-title">РУКОВОДСТВО ФЕДЕРАЛЬНОЙ СЛУЖБЫ</h2><div class="section-line"></div><span class="section-tag">CMD STAFF</span></div>
+      <div class="leadership-grid">
+        <div class="leader-card"><div class="leader-avatar"><img src="images/1.png" alt="Марк Рудаков" onerror="this.style.display='none';this.parentElement.style.background='radial-gradient(circle at 50% 35%,#1c222a,#0a0c10)';this.parentElement.textContent='МР'"></div><div class="leader-name">МАРК РУДАКОВ</div><div class="leader-rank">ГЕНЕРАЛ-МАЙОР</div><div class="leader-role">НАЧАЛЬНИК ФСБ РОССИИ ПО НИЖЕГОРОДСКОЙ ОБЛАСТИ</div><span class="leader-clr">CLR ▸ OMEGA</span></div>
+        <div class="leader-card"><div class="leader-avatar"><img src="images/3.png" alt="Иван Хаверони" onerror="this.style.display='none';this.parentElement.style.background='radial-gradient(circle at 50% 35%,#1c222a,#0a0c10)';this.parentElement.textContent='ИХ'"></div><div class="leader-name">ИВАН ХАВЕРОНИ</div><div class="leader-rank">ПОЛКОВНИК</div><div class="leader-role">ПЕРВЫЙ ЗАМЕСТИТЕЛЬ НАЧАЛЬНИКА</div><span class="leader-clr">CLR ▸ ALPHA</span></div>
+        <div class="leader-card"><div class="leader-avatar"><img src="images/4.png" alt="Александр Трофименко" onerror="this.style.display='none';this.parentElement.style.background='radial-gradient(circle at 50% 35%,#1c222a,#0a0c10)';this.parentElement.textContent='АТ'"></div><div class="leader-name">АЛЕКСАНДР ТРОФИМЕНКО</div><div class="leader-rank">ПОЛКОВНИК</div><div class="leader-role">ЗАМЕСТИТЕЛЬ ДИРЕКТОРА ПО ОПЕРАТИВНОЙ РАБОТЕ</div><span class="leader-clr">CLR ▸ ALPHA</span></div>
+        <div class="leader-card"><div class="leader-avatar"><img src="images/2.png" alt="Артур Покровский" onerror="this.style.display='none';this.parentElement.style.background='radial-gradient(circle at 50% 35%,#1c222a,#0a0c10)';this.parentElement.textContent='АП'"></div><div class="leader-name">АРТУР ПОКРОВСКИЙ</div><div class="leader-rank">ПОДПОЛКОВНИК</div><div class="leader-role">РУКОВОДИТЕЛЬ СЛЕДСТВЕННОГО УПРАВЛЕНИЯ</div><span class="leader-clr">CLR ▸ BETA</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="norms">
+      <div class="section-header"><span class="section-num">01</span><h2 class="section-title">НОРМАТИВНАЯ БАЗА</h2><div class="section-line"></div><span class="section-tag">LEGAL</span></div>
+      <div class="norm-grid">
+        <a href="http://www.consultant.ru/document/cons_doc_LAW_11610/" target="_blank" class="norm-card"><div class="norm-tag">ФЕДЕРАЛЬНЫЙ ЗАКОН</div><h4>ФЗ № 40-ФЗ</h4><p>«О Федеральной службе безопасности» — правовая основа деятельности ФСБ России: полномочия, структура, задачи, гарантии.</p></a>
+        <a href="http://www.consultant.ru/document/cons_doc_LAW_10694/" target="_blank" class="norm-card"><div class="norm-tag">КОДЕКС</div><h4>УК РФ — ГЛ. 24-26</h4><p>Преступления против общественной безопасности: терроризм, захват заложников, диверсии, незаконный оборот оружия.</p></a>
+        <a href="http://www.consultant.ru/document/cons_doc_LAW_53516/" target="_blank" class="norm-card"><div class="norm-tag">ФЕДЕРАЛЬНЫЙ ЗАКОН</div><h4>ФЗ № 35-ФЗ</h4><p>«О противодействии терроризму» — правовые и организационные основы, режим КТО, компетенция органов.</p></a>
+        <a href="#" class="norm-card"><div class="norm-tag">УКАЗ ПРЕЗИДЕНТА</div><h4>УКАЗ № 116</h4><p>О мерах по противодействию терроризму. Национальный антитеррористический комитет, оперативные штабы.</p></a>
+        <a href="#" class="norm-card"><div class="norm-tag">ВЕДОМСТВЕННЫЙ ПРИКАЗ</div><h4>ПРИКАЗ ФСБ № 330</h4><p>Регламент деятельности специальных подразделений. Порядок применения силы, спецсредств и оружия.</p></a>
+        <a href="http://www.consultant.ru/document/cons_doc_LAW_28399/" target="_blank" class="norm-card"><div class="norm-tag">КОНСТИТУЦИЯ</div><h4>КОНСТИТУЦИЯ РФ — СТ. 55</h4><p>Ограничение прав граждан в условиях чрезвычайного положения. Правовые основания оперативных действий.</p></a>
+      </div>
+    </section>
+
+    <section class="section" id="depts">
+      <div class="section-header"><span class="section-num">02</span><h2 class="section-title">ОТДЕЛЫ И УПРАВЛЕНИЯ</h2><div class="section-line"></div><span class="section-tag">STRUCTURE</span></div>
+      <div class="dept-list">
+        <div class="dept-item"><div class="dept-num">01</div><div class="dept-info"><h4>УПРАВЛЕНИЕ «М»</h4><p>Специальные операции, антитеррористическая деятельность, освобождение заложников, нейтрализация вооружённых групп.</p></div><div class="dept-badge">ALPHA</div></div>
+        <div class="dept-item"><div class="dept-num">02</div><div class="dept-info"><h4>УПРАВЛЕНИЕ «В»</h4><p>Спецоперации за рубежом, диверсионно-разведывательная деятельность, работа на территории противника.</p></div><div class="dept-badge">VEGA</div></div>
+        <div class="dept-item"><div class="dept-num">03</div><div class="dept-info"><h4>УЧЕБНЫЙ ЦЕНТР</h4><p>Подготовка и переподготовка кадров, повышение квалификации оперативного состава, тактические учения.</p></div><div class="dept-badge">TRAIN</div></div>
+        <div class="dept-item"><div class="dept-num">04</div><div class="dept-info"><h4>СЛЕДСТВЕННОЕ УПРАВЛЕНИЕ</h4><p>Расследование преступлений против государственной безопасности, ведение следственных действий.</p></div><div class="dept-badge">INVEST</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="codes">
+      <div class="section-header"><span class="section-num">03</span><h2 class="section-title">КОДЫ СБОРА И УГРОЗЫ</h2><div class="section-line"></div><span class="section-tag">SIGNALS</span></div>
+      <div class="codes-grid">
+        <div class="code-card lvl-red"><div class="code-top"><span class="code-name">«ЭДЕЛЬВЕЙС»</span><span class="threat-level level-red">КРИТ</span></div><div class="code-desc">Теракт, захват заложников на транспорте и объектах инфраструктуры. Немедленный сбор всего личного состава.</div></div>
+        <div class="code-card lvl-red"><div class="code-top"><span class="code-name">«КРЕПОСТЬ»</span><span class="threat-level level-red">КРИТ</span></div><div class="code-desc">Нападение на здания органов ФСБ, МВД, военные части. Полная боевая готовность.</div></div>
+        <div class="code-card lvl-orange"><div class="code-top"><span class="code-name">«ЛАВИНА»</span><span class="threat-level level-orange">ВЫСОКИЙ</span></div><div class="code-desc">Вооружённый мятеж, массовые беспорядки с применением оружия. Сбор оперативного штаба.</div></div>
+        <div class="code-card lvl-orange"><div class="code-top"><span class="code-name">«ВУЛКАН-2/3»</span><span class="threat-level level-orange">ВЫСОКИЙ</span></div><div class="code-desc">Действия бандформирований, розыск вооружённых групп. Активация всех оперативных подразделений.</div></div>
+        <div class="code-card lvl-yellow"><div class="code-top"><span class="code-name">«ТАЙФУН-1/2»</span><span class="threat-level level-yellow">ПОВЫШ</span></div><div class="code-desc">Ликвидация последствий ЧС техногенного и природного характера. Сбор сил РСЧС.</div></div>
+        <div class="code-card lvl-yellow"><div class="code-top"><span class="code-name">«ТУМАН»</span><span class="threat-level level-yellow">ПОВЫШ</span></div><div class="code-desc">Блокирование транспортных коммуникаций, перекрытие дорог. Организация объездов и оцепления.</div></div>
+        <div class="code-card lvl-green"><div class="code-top"><span class="code-name">УЧЕНИЯ</span><span class="threat-level level-green">НОРМА</span></div><div class="code-desc">Штабные тренировки, тактические учения подразделений. Плановые мероприятия.</div></div>
+        <div class="code-card lvl-green"><div class="code-top"><span class="code-name">«ШТИЛЬ»</span><span class="threat-level level-green">НОРМА</span></div><div class="code-desc">Дежурный режим. Плановое несение службы, готовность №3. Штатный режим работы.</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="training">
+      <div class="section-header"><span class="section-num">04</span><h2 class="section-title">УЧЕБНОЕ ПОСОБИЕ</h2><div class="section-line"></div><span class="section-tag">TRAINING</span></div>
+      <div class="training-grid">
+        <div class="training-card tc-gold" onclick="openModal('m-negotiations')"><div class="tc-icon">[&gt;&gt;]</div><div class="tc-title">ПЕРЕГОВОРЫ</div><div class="tc-sub">HOSTAGE NEGOTIATION</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-red" onclick="openModal('m-firstaid')"><div class="tc-icon">[+]</div><div class="tc-title">ПЕРВАЯ ПОМОЩЬ</div><div class="tc-sub">TACTICAL CASUALTY CARE</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-red" onclick="openModal('m-bomb')"><div class="tc-icon">[!]</div><div class="tc-title">РАЗМИНИРОВАНИЕ СВУ</div><div class="tc-sub">IED DISPOSAL</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-yellow" onclick="openModal('m-interrogation')"><div class="tc-icon">[?]</div><div class="tc-title">ДОПРОС</div><div class="tc-sub">INTERROGATION</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-green" onclick="openModal('m-undercover')"><div class="tc-icon">[~]</div><div class="tc-title">ВНЕДРЕНИЕ</div><div class="tc-sub">UNDERCOVER</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-gold" onclick="openModal('m-weapons')"><div class="tc-icon">[#]</div><div class="tc-title">ВООРУЖЕНИЕ</div><div class="tc-sub">WEAPONS & EQUIP</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-yellow" onclick="openModal('m-cqb')"><div class="tc-icon">[▣]</div><div class="tc-title">ШТУРМ CQB</div><div class="tc-sub">CLOSE QUARTERS BATTLE</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-green" onclick="openModal('m-radio')"><div class="tc-icon">[((·))]</div><div class="tc-title">РАДИОСВЯЗЬ</div><div class="tc-sub">COMMS & BREVITY</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-gold" onclick="openModal('m-recon')"><div class="tc-icon">[◎]</div><div class="tc-title">РАЗВЕДКА</div><div class="tc-sub">RECON & OBSERVATION</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-green" onclick="openModal('m-cqc')"><div class="tc-icon">[✕]</div><div class="tc-title">РУКОПАШНЫЙ БОЙ</div><div class="tc-sub">HAND-TO-HAND COMBAT</div><div class="tc-arrow">--&gt;</div></div>
+        <div class="training-card tc-yellow" onclick="openModal('m-driving')"><div class="tc-icon">[⊚]</div><div class="tc-title">ТАКТИЧЕСКОЕ ВОЖДЕНИЕ</div><div class="tc-sub">TACTICAL DRIVING</div><div class="tc-arrow">--&gt;</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="cabinet">
+      <div class="section-header"><span class="section-num">05</span><h2 class="section-title">ЛИЧНЫЙ КАБИНЕТ</h2><div class="section-line"></div><span class="section-tag">OPERATOR</span></div>
+      <div class="cabinet-access">
+        <h4>▸ ДОСТУП К ЛИЧНОМУ ДЕЛУ ОПЕРАТОРА</h4>
+        <p>ВВЕДИТЕ НОМЕР АККАУНТА ДЛЯ ЗАГРУЗКИ ДОСЬЕ ИЗ ЗАЩИЩЁННОЙ БАЗЫ</p>
+        <div class="cab-form">
+          <input class="cab-input" id="acc-input" type="text" placeholder="НОМЕР АККАУНТА (838076, 689024...)" autocomplete="off">
+          <button class="cab-btn" id="searchBtn">ЗАПРОС ▸</button>
+        </div>
+        <div class="cab-err" id="acc-err"></div>
+        <div class="cab-hint">ТЕСТОВЫЕ НОМЕРА: <b>838076</b> · <b>689024</b> · <b>942711</b> · <b>992286</b></div>
+      </div>
+      <div class="cabinet-grid">
+        <div class="cabinet-panel">
+          <h4>ИДЕНТИФИКАЦИОННЫЕ ДАННЫЕ ТЕРМИНАЛА</h4>
+          <div class="cabinet-field"><span class="cf-label">ТЕРМИНАЛ</span><span class="cf-val">КПК-М / ФСБ</span></div>
+          <div class="cabinet-field"><span class="cf-label">ПОДРАЗДЕЛЕНИЕ</span><span class="cf-val">СПЕЦНАЗ ФСБ</span></div>
+          <div class="cabinet-field"><span class="cf-label">УРОВЕНЬ ДОСТУПА</span><span class="cf-val">ALPHA / 3</span></div>
+          <div class="cabinet-field"><span class="cf-label">СТАТУС</span><span class="cf-val cf-status-active">АКТИВЕН</span></div>
+        </div>
+        <div class="cabinet-panel">
+          <h4>ОПЕРАТИВНЫЕ ДАННЫЕ СЕССИИ</h4>
+          <div class="cabinet-field"><span class="cf-label">ПОСЛЕДНИЙ ВХОД</span><span class="cf-val" id="last-login">—</span></div>
+          <div class="cabinet-field"><span class="cf-label">СЕССИЯ</span><span class="cf-val" id="session-id">—</span></div>
+          <div class="cabinet-field"><span class="cf-label">ПРОТОКОЛ</span><span class="cf-val">AES-512 / TLS 1.3</span></div>
+          <div class="cabinet-field"><span class="cf-label">ДЕЖУРСТВО</span><span class="cf-val" id="duty-status">ГОТОВНОСТЬ №3</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  </div>
+  <footer>
+    <div class="footer-text"><b>AMAZING YELLOW</b> | СДЕЛАНО <b>ALEXANDER_MILIZE</b></div>
+    <div class="footer-status">
+      <div class="fs-item"><div class="fs-dot"></div>КАНАЛ АКТИВЕН</div>
+      <div class="fs-item"><div class="fs-dot"></div>ШИФРОВАНИЕ ВКЛ</div>
+      <div class="fs-item"><div class="fs-dot"></div>СЕРВЕР ДОСТУПЕН</div>
+    </div>
+  </footer>
+</div>
+
+<button id="news-toggle" onclick="toggleNews()"><span class="nt-dot"></span>НОВОСТИ</button>
+<div id="news-panel">
+  <div class="news-header"><h3>// НОВОСТИ И ПРИКАЗЫ</h3><button class="news-close" onclick="toggleNews()">X</button></div>
+  <div class="news-list" id="news-list"></div>
+  <div class="news-add">
+    <textarea class="news-textarea" id="news-input" placeholder="ВВЕДИТЕ ТЕКСТ ПРИКАЗА / НОВОСТИ..."></textarea>
+    <button class="news-btn" id="addNewsBtn">+ ОПУБЛИКОВАТЬ</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНЫЕ ОКНА УЧЕБНОГО ПОСОБИЯ (ПОДРОБНО) -->
+<div class="modal-overlay" id="m-negotiations"><div class="modal-box"><div class="modal-head"><h2>// ПЕРЕГОВОРЫ — ПОЛНЫЙ ПРОТОКОЛ</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-negotiations')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-green">ФАЗА 1 — ПЕРВИЧНЫЙ КОНТАКТ И ОЦЕНКА</div><div class="detail-text">Первичный контакт является критическим этапом, определяющим весь дальнейший ход переговорного процесса. Оператор-переговорщик обязан представиться чётко и спокойно, используя стандартную формулу: «Я — переговорщик, моя задача — найти решение, которое устроит всех и позволит избежать жертв». Голос должен быть ровным, без интонаций страха или агрессии, темп речи на 15-20% медленнее обычного разговорного темпа. В первые минуты категорически запрещено давать какие-либо обещания или обсуждать требования — единственная задача на этом этапе — установить устойчивый канал диалога и снизить эмоциональный накал. Обязательно выяснить имя субъекта и использовать его в каждой реплике — обращение по имени снижает обезличенность ситуации и агрессию. Параллельно ведётся скрытая оценка психотипа субъекта: паника, контролируемая агрессия, демонстративность или хладнокровный расчёт. От типа личности зависит вся дальнейшая тактика ведения переговоров.</div><div class="warn-box">ВНИМАНИЕ: Ни в коем случае не вступать в дискуссию о требованиях в первые 10-15 минут. Сначала необходимо снизить уровень напряжённости — только затем переходить к обсуждению условий.</div></div><div class="detail-section"><div class="detail-title dt-yellow">ФАЗА 2 — СТАБИЛИЗАЦИЯ ЭМОЦИОНАЛЬНОГО ФОНА</div><div class="detail-text">Ключевой инструмент на этом этапе — активное слушание. Переговорщик должен периодически повторять ключевые слова и фразы субъекта, перефразируя их: «Вы сказали, что чувствуете себя загнанным в угол, и я слышу вас — это действительно тяжёлое ощущение». Это подтверждает, что субъекта слышат, и снижает его потребность в демонстративных действиях. Категорически запрещены любые возражения на эмоциональном пике — любое «нет» или «вы не правы» воспринимается как прямая угроза и провокация. Говорите медленнее субъекта, делайте паузу 2-3 секунды перед каждым ответом — это синхронизирует дыхание и снижает частоту сердечных сокращений у обеих сторон. Все уступки должны быть строго взаимными: вода, еда, медикаменты, связь с родственниками обмениваются на встречные жесты — освобождение одного заложника, прекращение угроз, разрешение на подход медиков. Каждая односторонняя уступка резко обесценивает позицию переговорщика.</div></div><div class="detail-section"><div class="detail-title dt-red">ФАЗА 3 — РАЗРЕШЕНИЕ КРИЗИСА</div><div class="detail-text">Все требования субъекта необходимо разделить на выполнимые (в рамках полномочий) и невыполнимые (выходящие за пределы возможностей или закона). Начинать обсуждение всегда следует с мелких выполнимых требований — это создаёт прецедент сотрудничества и формирует инерцию согласия. Невыполнимые требования не отвергаются прямо, а перефразируются и дробятся на более мелкие: «Я понимаю, что вы хотите выехать за рубеж, это серьёзное требование. Давайте сначала обсудим безопасный выход из здания, чтобы никто не пострадал». Затягивание времени всегда работает на штаб — по мере наступления усталости решимость субъекта идёт на спад, возрастает сомнение в правильности своих действий. Переговорщик должен фиксировать признаки усталости и использовать их для продвижения к мирному разрешению.</div><div class="danger-box">КРИТИЧНО: При наступлении тупика в переговорах или возникновении прямой угрозы жизни заложников переговорщик обязан передать кодовое слово оперативному командиру. Решение о применении силы и начале штурма переговорщик самостоятельно НЕ принимает — это зона ответственности руководителя контртеррористической операции.</div></div></div></div></div>
+
+<div class="modal-overlay" id="m-firstaid"><div class="modal-box"><div class="modal-head"><h2>// ПЕРВАЯ ПОМОЩЬ — ПРОТОКОЛ TCCC</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-firstaid')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-red">ПРОТОКОЛ MARCH-E (ПОДРОБНО)</div><div class="detail-text">Тактическая помощь раненому строится по жёсткому алгоритму приоритетов, где сначала устраняется то, что убивает за минуты, затем — за часы. Алгоритм MARCH-E выполняется строго в указанном порядке, без перескакивания между этапами.</div><ul class="detail-list"><li><strong>M (Massive Hemorrhage) — массивное кровотечение:</strong> главная предотвратимая причина смерти в бою. Турникет накладывается выше раны на 5-7 см, поверх одежды, и затягивается до полного прекращения артериального кровотечения. Время наложения фиксируется маркером на коже раненого или непосредственно на жгуте. Максимальное время нахождения жгута — 2 часа, после чего возникает угроза необратимого некроза тканей.</li><li><strong>A (Airway) — проходимость дыхательных путей:</strong> запрокинуть голову и выдвинуть нижнюю челюсть. При неэффективности этих действий — установить назофарингеальный воздуховод (размер подбирается по расстоянию от крыла носа до мочки уха). При потере сознания — перевести раненого в устойчивое боковое положение для профилактики аспирации рвотными массами или кровью.</li><li><strong>R (Respiration) — дыхание и оксигенация:</strong> проникающее ранение грудной клетки требует немедленного закрытия окклюзионной наклейкой с клапаном (или подручным герметичным материалом, заклеенным с трёх сторон). При подозрении на напряжённый пневмоторакс (нарастающая одышка, отсутствие дыхательных шумов с одной стороны) — игольная декомпрессия во 2-м межреберье по среднеключичной линии толстой иглой (14G, 4-5 см).</li><li><strong>C (Circulation) — кровообращение:</strong> повторная проверка всех наложенных жгутов, при недостаточной эффективности — дополнительный жгут выше. При необходимости — пальцевое прижатие магистральных артерий. При наличии возможности — внутривенный доступ и инфузия кристаллоидов (нормальный физиологический раствор) для поддержания артериального давления.</li><li><strong>H (Hypothermia/Head) — гипотермия и травма головы:</strong> раненый теряет критическое тепло даже в тёплую погоду — обязательно укрыть термоодеялом или любым подручным материалом. При подозрении на черепно-мозговую травму — фиксация шейного отдела позвоночника, контроль уровня сознания и размера зрачков каждые 5 минут.</li><li><strong>E (Evacuation) — эвакуация:</strong> медицинская сортировка на T1 (неотложные), T2 (отсроченные), T3 (лёгкие) и T4 (погибшие). Эвакуация по кратчайшему безопасному маршруту, с обязательной передачей заполненной карточки TCCC медицинскому персоналу следующего уровня.</li></ul></div><div class="warn-box">ВАЖНО: При отравлении фосфорорганическими веществами (зарин, зоман, VX) немедленно ввести атропин 2-4 мг внутримышечно. Признаки отравления: миоз (резкое сужение зрачков), бронхоспазм, обильное слюнотечение и потоотделение, судороги.</div><div class="safe-box">ПОМНИ: Спокойный, размеренный темп спасает больше жизней, чем паническая суета. Сначала — обеспечение собственной безопасности и безопасности места оказания помощи. Мёртвый медик не спасёт никого.</div></div></div></div>
+
+<div class="modal-overlay" id="m-bomb"><div class="modal-box"><div class="modal-head"><h2>// РАЗМИНИРОВАНИЕ СВУ — ПРОТОКОЛ</h2><span class="modal-class">СС</span><button class="modal-close" onclick="closeModal('m-bomb')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-yellow">ПРИЗНАКИ ОПАСНОГО ПРЕДМЕТА И ПЕРВИЧНЫЕ ДЕЙСТВИЯ</div><div class="detail-text">Подозрительным считается любой предмет, который: нестандартно выглядит для данной обстановки, является бесхозным, имеет торчащие провода или антенны, издаёт нехарактерные звуки (тиканье, гул), оставлен без присмотра в людном месте. Действует строгое правило «5 С»: Стоп (немедленно прекратить движение в сторону предмета) — Сообщи (немедленно уведомить старшего и сапёров) — Сохрани дистанцию (отойти на безопасное расстояние) — Сдержи людей (не допускать приближения гражданских) — Сапёры (дождаться прибытия специалистов). Безопасные дистанции: ручная кладь / рюкзак — не менее 300 метров, легковой автомобиль — 600 метров, грузовой автомобиль / фура — до 1000 метров.</div><div class="danger-box">ЗАПРЕЩЕНО КАТЕГОРИЧЕСКИ: трогать, перемещать, наклоняться, заливать жидкостями, накрывать тканями, использовать радиостанции и мобильные телефоны вблизи предмета. Любой радиосигнал может инициировать радиоуправляемый взрыватель.</div></div><div class="detail-section"><div class="detail-title dt-green">ПОРЯДОК НЕЙТРАЛИЗАЦИИ</div><div class="detail-text">Работа по обезвреживанию ведётся исключительно дистанционно, с использованием роботизированных комплексов «Уран-6», «Сфера» или аналогичных. На первом этапе проводится рентгеноскопия для определения внутренней схемы устройства и наличия ловушек (anti-handling devices). При подтверждении возможности дистанционного обезвреживания применяется гидродинамический дезинтегратор — направленная струя воды под сверхвысоким давлением разрушает взрыватель и элементы схемы, не вызывая детонации основного заряда. Сапёр в защитном костюме ОВР-2 (или аналоге) подходит к объекту только в крайнем случае, при полной невозможности дистанционной работы, двигаясь по кратчайшему пути и минимизируя время нахождения в опасной зоне.</div></div></div></div></div>
+
+<div class="modal-overlay" id="m-interrogation"><div class="modal-box"><div class="modal-head"><h2>// ДОПРОС — ТАКТИЧЕСКИЕ МЕТОДЫ</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-interrogation')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-yellow">ПОДГОТОВКА К ДОПРОСУ</div><div class="detail-text">До начала допроса изучается весь доступный материал: изъятые документы, данные о связях задержанного, характер его поведения при задержании, биографические сведения. Составляется так называемая «карта уязвимостей» — выявляются страхи, психологические привязанности, возможные противоречия в показаниях. Помещение для допроса должно соответствовать следующим параметрам: температура 18-20°C, нейтральные стены (лучше всего без ярких пятен), жёсткий стул без подлокотников. Следователь располагается напротив задержанного, на 10-15 см выше уровня его глаз — это формирует подсознательное ощущение доминирования и контроля.</div></div><div class="detail-section"><div class="detail-title dt-green">ОСНОВНЫЕ ТЕХНИКИ</div><ul class="detail-list"><li><strong>«Горячий и холодный» (Mutt and Jeff):</strong> чередование жёсткого, агрессивного следователя и понимающего, эмпатичного. Задержанный подсознательно тянется к «доброму» следователю и начинает больше рассказывать.</li><li><strong>«Ложные улики»:</strong> уверенное предъявление якобы имеющихся неопровержимых доказательств. Реакция задержанного на несуществующий факт сама по себе является информативной — испуг, пауза, попытка объяснить.</li><li><strong>Анализ микровыражений:</strong> кратковременные (длительностью 1/15 — 1/25 секунды) мимические реакции, которые невозможно полностью контролировать. Рассинхрон между словами и микровыражениями — надёжный маркер лжи.</li><li><strong>Тактика молчания:</strong> после получения ответа на вопрос следователь делает паузу 15-20 секунд, сохраняя пристальный зрительный контакт. Психологический дискомфорт от молчания вынуждает задержанного продолжать говорить и нередко выдавать избыточную информацию.</li></ul></div><div class="danger-box">ВНИМАНИЕ: Применение физического насилия, угроз, пыток, лишения сна, пищи и воды ЗАПРЕЩЕНО законодательством Российской Федерации (статья 9 УПК РФ, статья 117 УК РФ) и влечёт уголовную ответственность сотрудника. Показания, полученные под принуждением, юридически ничтожны и не могут быть использованы в суде.</div></div></div></div>
+
+<div class="modal-overlay" id="m-undercover"><div class="modal-box"><div class="modal-head"><h2>// ВНЕДРЕНИЕ — ПОЛНЫЙ ПРОТОКОЛ</h2><span class="modal-class">СС</span><button class="modal-close" onclick="closeModal('m-undercover')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-yellow">ПОДГОТОВКА ЛЕГЕНДЫ И ДОКУМЕНТОВ</div><div class="detail-text">Легенда должна быть максимально правдоподобной и выдерживать проверку вплоть до третьего уровня (документальная, экспертная и оперативная). Комплект документов включает: паспорт гражданина РФ, водительское удостоверение, трудовую книжку с записями о стаже, медицинскую карту, при необходимости — военный билет. Все биографические периоды должны быть заполнены и не содержать «пустых» зон. Создаются фиктивные следы в государственных базах данных (налоговая, Пенсионный фонд, МВД), а также поддерживается минимальная активность в социальных сетях (история публикаций должна начинаться как минимум за 6-12 месяцев до внедрения). Минимум 40 часов интенсивной отработки легенды с куратором — ответы на вопросы должны даваться рефлекторно, без заметной задержки на «воспоминание».</div></div><div class="detail-section"><div class="detail-title dt-green">ОПЕРАТИВНАЯ РАБОТА ПОД ПРИКРЫТИЕМ</div><div class="detail-text">Сближение с объектом внедрения ни в коем случае не форсируется — максимально естественный процесс занимает от 4 до 8 недель. Преждевременное проявление инициативы в параноидных структурах почти наверняка вызовет подозрения. Передача информации осуществляется строго через «мёртвые ящики» — заранее оборудованные тайники-закладки в условленных местах, а также с помощью условных сигналов (например, горшок с цветком на подоконнике означает «всё чисто»). Личные встречи с куратором — не чаще одного раза в две недели, в местах с высоким естественным потоком людей (торговые центры, вокзалы, парки). Агент постоянно держит в голове продуманный «путь отхода» и имеет сигнал тревоги для экстренной эвакуации.</div></div><div class="detail-section"><div class="detail-title dt-red">ПСИХОЛОГИЧЕСКИЕ РИСКИ</div><div class="danger-box">КРИТИЧНО: Долгосрочное внедрение (свыше 6 месяцев) требует обязательного ежеквартального психологического дебрифинга с профессиональным психологом. Признаки «перевоплощения» — когда агент начинает искренне разделять ценности и убеждения объекта внедрения — представляет собой прямую угрозу потери оперативной ориентации, раскрытия и фактического предательства. При первых же признаках агент отзывается и направляется на реабилитацию.</div></div></div></div></div>
+
+<div class="modal-overlay" id="m-weapons"><div class="modal-box"><div class="modal-head"><h2>// ВООРУЖЕНИЕ И СПЕЦСРЕДСТВА</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-weapons')">X</button></div><div class="modal-body"><div class="weapon-block"><div class="weapon-name">АС «ВАЛ» — бесшумный автомат специальный</div><div class="weapon-specs"><div class="ws-item">КАЛИБР: <span>9×39 мм</span></div><div class="ws-item">ДАЛЬНОСТЬ ПРИЦЕЛЬНОГО ВЫСТРЕЛА: <span>400 м</span></div><div class="ws-item">ТЕМП СТРЕЛЬБЫ: <span>800-900 выстр/мин</span></div><div class="ws-item">ЕМКОСТЬ МАГАЗИНА: <span>20 патронов</span></div></div><div class="weapon-desc">Интегрированный прибор бесшумной стрельбы, не требующий дополнительного глушителя. Использует дозвуковые патроны СП-5 (снайперские) и бронебойные СП-6, способные пробивать 8-мм стальной лист на дистанции до 100 метров. Незаменим при проведении скрытных операций в плотной городской застройке, при захвате объектов и точечной ликвидации целей.</div></div><div class="weapon-block"><div class="weapon-name">СВД-ПСО — снайперская винтовка Драгунова с оптическим прицелом</div><div class="weapon-specs"><div class="ws-item">КАЛИБР: <span>7.62×54 мм R</span></div><div class="ws-item">ЭФФЕКТИВНАЯ ДАЛЬНОСТЬ: <span>до 1300 м</span></div><div class="ws-item">ПРИЦЕЛ: <span>ПСО-1 (4× увеличение)</span></div><div class="ws-item">МАГАЗИН: <span>10 патронов</span></div></div><div class="weapon-desc">Оптический прицел ПСО-1 оснащён дальномерной шкалой, позволяющей быстро определять расстояние до цели ростовой фигуры человека. Винтовка позволяет поражать одиночные цели на дальних дистанциях, включая цели за укрытиями малой толщины (стены, двери, автомобильный кузов). В подразделениях спецназа часто применяется с дополнительным ночным прицелом.</div></div><div class="weapon-block"><div class="weapon-name">ПЯ — пистолет Ярыгина (гражданское обозначение «Грач»)</div><div class="weapon-specs"><div class="ws-item">КАЛИБР: <span>9×19 мм (Парабеллум, 7Н21)</span></div><div class="ws-item">ПРИЦЕЛЬНАЯ ДАЛЬНОСТЬ: <span>50 м</span></div><div class="ws-item">ЁМКОСТЬ МАГАЗИНА: <span>18 патронов</span></div></div><div class="weapon-desc">Основной штатный пистолет оперативного состава. Отличается высокой ёмкостью магазина (18 патронов) и хорошей пробивной способностью — пуля 7Н21 способна пробить бронежилет 2-го класса защиты. Используется как резервное оружие второй линии или как основное при проведении скрытых операций, где невозможно применение автомата.</div></div><div class="weapon-block"><div class="weapon-name">Светошумовая граната «Заря-2» (ВГК-02)</div><div class="weapon-specs"><div class="ws-item">МОЩНОСТЬ ВСПЫШКИ: <span>более 1.5 млн кандел</span></div><div class="ws-item">УРОВЕНЬ ЗВУКА: <span>145-160 дБ</span></div><div class="ws-item">ВРЕМЯ ПОРАЖАЮЩЕГО ЭФФЕКТА: <span>5-10 секунд</span></div></div><div class="weapon-desc">Применяется за 1-2 секунды до входа штурмовой группы в помещение. Вызывает временную слепоту (до полной потери зрения на 5-10 секунд), потерю координации, острую боль в ушах и оглушение. Штурмовая группа обязана использовать защитные очки и активные наушники с защитой слуха. Бросать гранату следует так, чтобы она не угодила в заложников.</div></div></div></div></div>
+
+<div class="modal-overlay" id="m-cqb"><div class="modal-box"><div class="modal-head"><h2>// ШТУРМ CQB — БОЙ В ПОМЕЩЕНИИ</h2><span class="modal-class">СС</span><button class="modal-close" onclick="closeModal('m-cqb')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-red">ОСНОВНЫЕ ПРИНЦИПЫ</div><div class="detail-text">Ближний бой в помещении строится на трёх краеугольных принципах: максимальная скорость принятия решений, внезапность для противника, абсолютная точность идентификации цели перед открытием огня. Преимущество всегда на стороне того, кто навязывает свой темп и заставляет противника реагировать, а не действовать на опережение. Штурмовая группа из 4 человек («стэк») движется как единый организм вдоль капитальной стены, каждый боец отвечает строго за свой сектор обстрела. Дистанция между бойцами — примерно вытянутая рука, чтобы не мешать друг другу и не сбиваться, но и не терять тактильной связи.</div><div class="step-grid"><div class="step-chip"><div class="sc-n">№1 POINT (НАКОНЕЧНИК)</div><div class="sc-t">Первый боец — вскрытие двери, вход, немедленное занятие ближайшего угла</div></div><div class="step-chip"><div class="sc-n">№2 COVER (ПРИКРЫТИЕ)</div><div class="sc-t">Второй — входит противоположным вектором, занимает диагональный угол</div></div><div class="step-chip"><div class="sc-n">№3 FLANK (ФЛАНГ)</div><div class="sc-t">Третий — смещается в глубину комнаты, контролирует центр и слепые зоны</div></div><div class="step-chip"><div class="sc-n">№4 REAR (ТЫЛ)</div><div class="sc-t">Замыкающий — остаётся у входа, контролирует коридор и тыловую полусферу</div></div></div></div><div class="detail-section"><div class="detail-title dt-yellow">ТЕХНИКА ВХОДА И ЗАЧИСТКИ</div><div class="detail-text">Перед входом в помещение обязательно метание светошумовой гранаты с обратным отсчётом: «Граната пошла — три, два, один — вход!». Сам вход выполняется по принципу «крюк» (первый уходит влево, второй — вправо) или «крест» (диагональное движение через центр). Категорически запрещено задерживаться в дверном проёме — это так называемая «воронка смерти», простреливаемая зона, где боец максимально уязвим. Каждый угол помещения проверяется раздельно и последовательно. Огонь по противнику ведётся короткими очередями по 2 патрона («дабл-тэп») с прицеливанием в центр массы тела. После полной зачистки помещения подаётся голосовой доклад: «Комната чиста, работаем дальше».</div><ul class="detail-list"><li><strong>Сектора огня:</strong> каждый боец отвечает исключительно за свой закреплённый сектор. Запрещено «гоняться» за чужими целями — это ломает взаимодействие и создаёт риск дружественного огня.</li><li><strong>Идентификация цели:</strong> цель должна быть идентифицирована как противник до того, как будет произведён выстрел. Случайное поражение заложника или своего бойца недопустимо.</li><li><strong>Перезарядка оружия:</strong> производится только в укрытии (за углом, колонной, после возврата в коридор) и сопровождается докладом «Меняю!», после чего напарник перекрывает сектор перезаряжающегося.</li></ul></div><div class="danger-box">КРИТИЧНО: Никогда не пересекать линию огня напарника и не выходить на линию сектора, который он контролирует. Дисциплина сектора и работа по своим углам важнее, чем количество поражённых целей.</div></div></div></div>
+
+<div class="modal-overlay" id="m-radio"><div class="modal-box"><div class="modal-head"><h2>// РАДИОСВЯЗЬ — РЕГЛАМЕНТ</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-radio')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-yellow">ПРАВИЛА ЭФИРА</div><div class="detail-text">Радиообмен должен вестись максимально кратко, чётко и исключительно по существу — эфир может прослушиваться противником. Действует принцип «Думай — нажми — говори»: сначала мысленно сформулировать фразу, затем нажать тангенту, затем произнести сообщение. Каждое сообщение строится по стандартной схеме «КОМУ — ОТ КОГО — СОДЕРЖАНИЕ — ПРИЁМ». Запрещено использовать в эфире настоящие имена, реальные позывные оперативного состава и тем более нецензурную брань.</div><ul class="detail-list"><li><strong>«ПРИЁМ»</strong> — сигнал окончания передачи, ожидание ответа.</li><li><strong>«КАК ПОНЯЛ? / ПОДТВЕРДИ»</strong> — запрос на подтверждение получения информации.</li><li><strong>«ПОНЯЛ / ПРИНЯЛ»</strong> — информация получена полностью и корректно.</li><li><strong>«ПОВТОРИ»</strong> — сообщение не разобрано, повторите последнюю передачу.</li><li><strong>«ВОПРОС»</strong> — следующая фраза будет содержать вопрос.</li><li><strong>«ОТВЕТ»</strong> — следующая фраза будет ответом на предыдущий вопрос.</li><li><strong>«КОНЕЦ СВЯЗИ»</strong> — сеанс связи завершён, ответ не требуется.</li></ul></div><div class="detail-section"><div class="detail-title dt-green">ТАБЛИЦА КОДОВЫХ СЛОВ (BREVITY CODE)</div><ul class="detail-list"><li><strong>«ЧИСТО»</strong> — сектор / помещение / маршрут полностью свободны от противника.</li><li><strong>«КОНТАКТ»</strong> — визуальный или огневой контакт с противником, с указанием направления (например: «КОНТАКТ — ЮГО-ВОСТОК, 50 метров»).</li>
+<li><strong>«СЕКУНДОМЕР»</strong> — начать обратный отсчёт времени (например, для синхронизации штурма).</li>
+<li><strong>«ОТБОЙ»</strong> — отмена ранее отданного приказа, возврат в исходное положение.</li>
+<li><strong>«300» (ТРИСТА)</strong> — раненый, требуется медицинская эвакуация (груз-300).</li>
+<li><strong>«200» (ДВЕСТИ)</strong> — погибший (груз-200).</li>
+<li><strong>«НА ИСХОДНОЙ»</strong> — группа прибыла на исходный рубеж, готова к действиям.</li>
+<li><strong>«УРАГАН»</strong> — интенсивный огневой контакт, требуется огневая поддержка.</li>
+</ul></div><div class="warn-box">ВНИМАНИЕ: При подозрении на компрометацию рабочей частоты — немедленный переход на резервный канал по команде «СМЕНА ВОЛНЫ». Режим шифрования (скремблирование) должен быть включён постоянно, за исключением связи с взаимодействующими подразделениями, не имеющими средств криптозащиты.</div></div></div></div>
+
+<div class="modal-overlay" id="m-recon"><div class="modal-box"><div class="modal-head"><h2>// РАЗВЕДКА И НАБЛЮДЕНИЕ</h2><span class="modal-class">СС</span><button class="modal-close" onclick="closeModal('m-recon')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-yellow">СТАНДАРТ ДОКЛАДА SALUTE</div><div class="detail-text">Разведывательные данные должны передаваться по единому стандарту SALUTE, чтобы штаб получал полную и структурированную информацию без необходимости задавать уточняющие вопросы. Каждый пункт доклада обязателен к заполнению:</div>
+<ul class="detail-list"><li><strong>S (Size) — количество противника:</strong> численность личного состава, количество единиц техники, вооружения. Указывается в виде «отделение» (до 10 человек), «взвод» (до 30), «рота» (до 100). Если точное количество неизвестно — указывается диапазон: «до взвода пехоты».</li>
+<li><strong>A (Activity) — характер действий противника:</strong> что именно делает противник в момент наблюдения — окопается, перемещается в колонне, ведёт огонь, разворачивает технику, проводит смену позиций. Фиксируется направление движения (азимут или привязка к местности).</li>
+<li><strong>L (Location) — точное место расположения противника:</strong> координаты по карте (прямоугольные или географические), привязка к ориентирам (высота, перекрёсток, здание, мост). Точность привязки должна позволить нанести объект на карту с ошибкой не более 50 метров.</li>
+<li><strong>U (Unit) — принадлежность и опознавательные знаки:</strong> форма одежды, кокарды, эмблемы, флаги, маркировка техники, характер вооружения. Если удалось определить конкретную воинскую часть — обязательно указать.</li>
+<li><strong>T (Time) — время и дата наблюдения:</strong> точное время (по московскому или местному) с указанием часового пояса. Обязательно привязка к светлому или тёмному времени суток.</li>
+<li><strong>E (Equipment) — вооружение и оснащение:</strong> тип стрелкового оружия, наличие гранатомётов, ПТРК, ЗРК, бронетехники (указать модель), инженерной техники, средств связи, радиоэлектронной борьбы.</li></ul></div><div class="detail-section"><div class="detail-title dt-green">МАСКИРОВКА И ОРГАНИЗАЦИЯ НАБЛЮДАТЕЛЬНОГО ПУНКТА</div><div class="detail-text">Наблюдательный пункт (НП) выбирается с максимально широким обзором, но вне очевидных и стандартных мест (вершины высот, отдельно стоящие здания, кромка леса). Обязательно соблюдение «правила теней» — наблюдатель всегда находится в тени, ни в коем случае не на фоне неба или светлой поверхности. Применяется маскировка под окружающую местность: маскировочный костюм (леший, кикимора), разрушение силуэта с помощью подручных материалов (ветки, трава, сетка). Исключаются любые блики от оптических приборов — используется бленда или специальное антибликовое покрытие. Главные демаскирующие признаки, которые должны быть устранены: движение, блеск, неправильный силуэт, тень, цвет, несанкционированный звук. Наблюдение ведётся по секторам слева направо, периодически сменяя ближнюю и дальнюю зоны, с обязательной фиксацией любых изменений обстановки.</div></div><div class="safe-box">ПРИНЦИП РАЗВЕДЧИКА: «Вижу — но не видим. Слышу — но не слышен. Знаю — но докладываю вовремя. Главное оружие разведки — не винтовка, а информация, доставленная в штаб живым и незамеченным».</div></div></div></div>
+
+<div class="modal-overlay" id="m-cqc"><div class="modal-box"><div class="modal-head"><h2>// РУКОПАШНЫЙ БОЙ</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-cqc')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-green">БОЕВАЯ СТОЙКА И ПЕРЕДВИЖЕНИЯ</div><div class="detail-text">Рукопашный бой для оператора является крайней мерой — к нему прибегают только при потере или невозможности применения штатного оружия (поломка, отсутствие боеприпасов, внезапная атака на сверхближней дистанции). Базовая боевая стойка: ноги на ширине плеч или чуть шире, доминирующая нога слегка сзади, центр тяжести понижен на 10-15 см, корпус чуть наклонён вперёд, руки на уровне солнечного сплетения защищают корпус и голову. Подбородок плотно прижат к груди, взгляд направлен на уровень груди противника — это позволяет увидеть начало любого движения раньше, чем если смотреть в глаза или на кулаки. Передвижение осуществляется скользящими шагами без перекрёстного шага (нога не перекрещивается) — это сохраняет равновесие и позволяет мгновенно изменить направление.</div></div><div class="detail-section"><div class="detail-title dt-yellow">ПРИНЦИПЫ АРМЕЙСКОЙ СИСТЕМЫ РУКОПАШНОГО БОЯ</div><div class="detail-text">Армейская система боя кардинально отличается от спортивных единоборств — здесь нет правил, очков, весовых категорий и зон, куда нельзя бить. Цель — максимально быстро вывести противника из строя и обеспечить себе возможность отхода, применения оружия или задержания. Удары наносятся исключительно в уязвимые зоны: глаза, горло (кадык), солнечное сплетение («под дых»), пах, коленный сустав сбоку, височная область. Используется инерция и вес атакующего противника против него самого — уход с линии атаки с одновременным контрударом («пропустить удар», «нырнуть»). Приоритет при захвате — контроль вооружённой руки противника (если у него есть нож, пистолет или подручный предмет), затем — нейтрализация.</div>
+<ul class="detail-list"><li><strong>Защита от ножа:</strong> Создать максимальную дистанцию, не подставлять под удар конечности. Контролировать вооружённую руку в двух точках (запястье и локоть). Ни в коем случае не «ловить» лезвие и не делать блок предплечьем — порезы сухожилий неизлечимы.</li>
+<li><strong>Освобождение от захвата:</strong> Работать не на грубую силу (пытаться разорвать захват силой бесполезно), а на болевые точки — надавливать на глаза, горло, отгибать мизинец, бить в пах. Использовать «слабую сторону» захвата — большой палец противника разгибается легче всего, поэтому захват ломается в сторону большого пальца.</li>
+<li><strong>Конвоирование задержанного:</strong> Классический «загиб руки за спину» с болевым контролем локтя и запястья. Двигаться за задержанным, а не впереди или сбоку. Постоянно контролировать его свободную руку и ноги, не давать ему забегать за спину.</li>
+<li><strong>Обезвреживание сзади (удушающий приём):</strong> Захват предплечьем сонных артерий и второго предплечьем — блок шеи. Сдавливать не горло (трахею), а именно сонные артерии с боков шеи — потеря сознания наступает через 5-10 секунд без повреждения дыхательных путей.</li></ul></div><div class="danger-box">ВНИМАНИЕ: В реальной схватке нет «второго места» — если вы не нейтрализовали противника, он нейтрализует вас. Действовать максимально решительно, на опережение, до полной потери противником способности к сопротивлению. Правила и законы о самообороне (например, превышение пределов необходимой обороны) применимы уже после завершения схватки, а не в её процессе.</div></div></div></div>
+
+<div class="modal-overlay" id="m-driving"><div class="modal-box"><div class="modal-head"><h2>// ТАКТИЧЕСКОЕ ВОЖДЕНИЕ</h2><span class="modal-class">ДСП</span><button class="modal-close" onclick="closeModal('m-driving')">X</button></div><div class="modal-body"><div class="detail-section"><div class="detail-title dt-yellow">ПРЕДВАРИТЕЛЬНАЯ ОЦЕНКА УГРОЗ</div><div class="detail-text">Тактическое вождение автомобиля начинается задолго до поворота ключа зажигания. До посадки в машину оператор выполняет внешний осмотр: проверяет днище на предмет закладных устройств (магнитные мины, GPS-трекеры), осматривает колёсные арки, топливный бак, капот. При парковке автомобиль должен быть расположен так, чтобы путь отхода (выезд) был максимально коротким и не требовал сложных манёвров (желательно передом на выезд). За рулём оператор постоянно ведёт так называемую «360-градусную осведомлённость» — непрерывный контроль зеркал заднего вида (боковых и салонного), слежение за прилегающими автомобилями, мотоциклистами, пешеходами на тротуарах и обочинах. Дистанция до впереди идущего транспортного средства держится такой, чтобы при его экстренной остановке иметь пространство для манёвра объезда — правило «двух секунд» (в дождь и снег — 4 секунды).</div></div><div class="detail-section"><div class="detail-title dt-red">ДЕЙСТВИЯ ПРИ ПОПАДАНИИ В ЗАСАДУ</div><div class="detail-text">При попадании в дорожную засаду (обстрел, блокирование дороги, подставное ДТП) главное правило — категорически не останавливаться в зоне поражения. Скорость — это жизнь, стоящая машина становится статичной мишенью. Основные приёмы экстренного ухода:</div>
+<ul class="detail-list"><li><strong>J-разворот (полицейский разворот):</strong> приём, позволяющий развернуть автомобиль на 180 градусов на узкой дороге. На скорости 30-40 км/ч водитель резко выкручивает руль до упора влево (вправо) и одновременно затягивает ручник. После того как автомобиль развернуло, ручник отпускается и руль выравнивается, после чего производится ускорение в обратном направлении.</li>
+<li><strong>Силовой таран заграждения:</strong> для прорыва через лёгкое заграждение (шлагбаум, пластиковый блок, легковой автомобиль) удар наносится передним бампером под углом 20-30 градусов к плоскости преграды, чтобы отбросить её, а не лобовым ударом «в лоб». Двигатель и коробка передач должны быть защищены усилителями бампера (кенгурятник). При таране автомобиля противника — удар в зону заднего или переднего колеса (наиболее уязвимое место).</li>
+<li><strong>Контактное руление (активное руление):</strong> при простреле шин (потеря давления) автомобиль начинает тянуть в сторону. Необходимо сохранять хладнокровие и не делать резких движений рулём — плавно компенсировать увод, отпустить газ, не тормозить резко (может закрутить). Двигаться до безопасного места, где можно остановиться и заменить колесо.</li>
+<li><strong>Эвакуация из автомобиля:</strong> если остановка неизбежна — покинуть машину со стороны, противоположной источнику огня. Использовать автомобиль как укрытие (двигатель и колёсные диски могут остановить пули), отползать за пределы дороги в кювет или за препятствие.</li></ul></div><div class="warn-box">ВНИМАНИЕ: Регулярные тренировки по тактическому вождению (в том числе на специальных автодромах) обязательны для оперативного состава. Без практики все теоретические знания теряют смысл. Скорость в зоне засады — это жизнь. Резкое торможение перед препятствием делает автомобиль статичной мишенью и практически гарантирует поражение.</div></div></div></div>
+
+<!-- PERSONAL MODAL -->
+<div class="modal-overlay" id="m-personal"><div class="modal-box"><div class="modal-head"><h2>// ЛИЧНОЕ ДЕЛО ОПЕРАТОРА</h2><span class="modal-class">СС</span><button class="modal-close" onclick="closeModal('m-personal')">X</button></div><div class="modal-body" id="pc-body"></div></div></div>
+
+<script>
+document.addEventListener('keydown',function(e){if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))||(e.ctrlKey&&(e.key==='u'||e.key==='U'))){e.preventDefault();e.stopPropagation();return false;}});
+document.addEventListener('contextmenu',function(e){e.preventDefault();return false;});
+
+const cursor=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';});
+const HOVER_SEL='a,button,input,.training-card,.dept-item,.norm-card,.code-card,.leader-card';
+document.addEventListener('mouseover',e=>{if(e.target.closest(HOVER_SEL))document.body.classList.add('cursor-hover');});
+document.addEventListener('mouseout',e=>{if(e.target.closest(HOVER_SEL))document.body.classList.remove('cursor-hover');});
+
+const bootLines=[
+  {l:'> ACCESSING TACTICAL CORE...',s:'OK',p:8},
+  {l:'> VERIFY HARDWARE SIGNATURE',s:'OK',p:18},
+  {l:'> MOUNTING ENCRYPTED VOLUME /sec0',s:'OK',p:30},
+  {l:'> LOADING CRYPTO MODULE AES-512',s:'OK',p:44},
+  {l:'> ESTABLISHING SECURE UPLINK',s:'...',p:60},
+  {l:'> HANDSHAKE NODE MSK-04',s:'DONE',p:74},
+  {l:'> SYNCING FIELD DATABASE',s:'OK',p:86},
+  {l:'> AUTHENTICATING TIER-1 CLEARANCE',s:'GRANTED',p:96},
+  {l:'> SYSTEM READY',s:'ONLINE',p:100}
+];
+const bootLog=document.getElementById('boot-log'),bootFill=document.getElementById('boot-fill'),bootPct=document.getElementById('boot-pct');
+function runBoot(){
+  let i=0;
+  function showLine(){
+    if(i>=bootLines.length){
+      setTimeout(()=>{const bs=document.getElementById('boot-screen');bs.style.transition='opacity .45s';bs.style.opacity='0';setTimeout(()=>{bs.style.display='none';document.getElementById('pin-screen').style.display='flex';},450);},600);
+      return;
+    }
+    const d=bootLines[i];const el=document.createElement('div');el.className='boot-line';
+    const cls=d.s==='...'?'pend':'ok';
+    el.innerHTML='<span class="lbl">'+d.l+'</span><span class="'+cls+'">['+d.s+']</span>';
+    bootLog.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));
+    bootFill.style.width=d.p+'%';bootPct.textContent=d.p+'%';
+    i++;setTimeout(showLine,170+Math.random()*120);
+  }
+  setTimeout(showLine,400);
+}
+runBoot();
+
+const PIN_CODE='020306';let pinVal='',pinAttempts=0;const MAX_ATTEMPTS=3,LOCKOUT_TIME=60;let lockoutInterval=null,isAdmin=false;
+function updateDots(){document.querySelectorAll('.pin-dot').forEach((d,i)=>{d.classList.remove('filled','error');if(i<pinVal.length)d.classList.add('filled');});}
+function pinInput(d){if(pinAttempts>=MAX_ATTEMPTS||pinVal.length>=6)return;pinVal+=d;updateDots();if(pinVal.length===6)setTimeout(checkPin,200);}
+function pinDel(){pinVal=pinVal.slice(0,-1);updateDots();}
+function pinClear(){pinVal='';updateDots();}
+function checkPin(){
+  if(pinVal===PIN_CODE){
+    isAdmin=true;const st=document.getElementById('pin-status');st.textContent='ДОСТУП РАЗРЕШЁН — АДМИНИСТРАТОР';st.className='pin-status warning';
+    setTimeout(()=>{document.getElementById('pin-screen').style.display='none';document.getElementById('main-site').classList.add('visible');initSite();},700);
+  }else{
+    pinAttempts++;document.querySelectorAll('.pin-dot').forEach(d=>d.classList.add('error'));
+    const rem=MAX_ATTEMPTS-pinAttempts;const st=document.getElementById('pin-status');
+    if(rem>0){st.textContent='НЕВЕРНЫЙ КОД. ОСТАЛОСЬ ПОПЫТОК: '+rem;st.className='pin-status error';}else{startLockout();}
+    setTimeout(()=>{pinVal='';updateDots();if(pinAttempts<MAX_ATTEMPTS){st.textContent='ОЖИДАНИЕ ВВОДА...';st.className='pin-status';}},800);
+  }
+}
+function startLockout(){
+  document.getElementById('pin-keypad-wrap').style.display='none';document.getElementById('pin-lockout-block').style.display='block';document.getElementById('pin-status').textContent='';
+  let t=LOCKOUT_TIME;document.getElementById('lockout-timer').textContent=t;
+  lockoutInterval=setInterval(()=>{t--;document.getElementById('lockout-timer').textContent=t;if(t<=0){clearInterval(lockoutInterval);pinAttempts=0;pinVal='';document.getElementById('pin-keypad-wrap').style.display='';document.getElementById('pin-lockout-block').style.display='none';updateDots();document.getElementById('pin-status').textContent='ОЖИДАНИЕ ВВОДА...';document.getElementById('pin-status').className='pin-status';}},1000);
+}
+document.addEventListener('keydown',function(e){const ps=document.getElementById('pin-screen');if(ps.style.display==='flex'){if(e.key>='0'&&e.key<='9')pinInput(e.key);if(e.key==='Backspace')pinDel();if(e.key==='Escape')pinClear();}});
+
+function initSite(){startTypewriter();setLoginTime();loadNewsFromStorage();startClock();initScrollSpy();}
+const typedTexts=['СПЕЦНАЗ ФСБ РОССИИ','ALPHA UNIT // ACTIVE','ТАКТИЧЕСКИЙ ТЕРМИНАЛ'];
+let ttIdx=0,ttCharIdx=0,ttDeleting=false;
+function startTypewriter(){typewriterTick();}
+function typewriterTick(){
+  const el=document.getElementById('typed-text');const txt=typedTexts[ttIdx];
+  if(!ttDeleting){ttCharIdx++;el.textContent=txt.slice(0,ttCharIdx);if(ttCharIdx===txt.length){ttDeleting=true;setTimeout(typewriterTick,2000);return;}setTimeout(typewriterTick,80);}
+  else{ttCharIdx--;el.textContent=txt.slice(0,ttCharIdx);if(ttCharIdx===0){ttDeleting=false;ttIdx=(ttIdx+1)%typedTexts.length;setTimeout(typewriterTick,300);return;}setTimeout(typewriterTick,40);}
+}
+function setLoginTime(){
+  const now=new Date(),pad=n=>String(n).padStart(2,'0');
+  document.getElementById('last-login').textContent=`${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  document.getElementById('session-id').textContent='SES-'+Math.random().toString(36).slice(2,8).toUpperCase();
+}
+function startClock(){const el=document.getElementById('nav-clock');const pad=n=>String(n).padStart(2,'0');setInterval(()=>{const n=new Date();el.textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())} MSK`;},1000);}
+function initScrollSpy(){const links=[...document.querySelectorAll('.nav-link')];const ids=links.map(l=>l.getAttribute('href').slice(1));const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=links.find(l=>l.getAttribute('href')==='#'+e.target.id);if(a)a.classList.add('active');}});},{rootMargin:'-40% 0px -55% 0px'});ids.forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s);});}
+
+function loadNewsFromStorage(){
+  const saved=localStorage.getItem('fsb_news');
+  let news=[];
+  if(saved){
+    try{news=JSON.parse(saved);}catch(e){}
+  }
+  if(!news.length){
+    news=[
+      {date:'04.06.2026',text:'Плановые учения группы «А» перенесены на 07.06. Явка обязательна. Снаряжение по списку Б-3.'},
+      {date:'01.06.2026',text:'Приказ № 441: Обновление кодов сбора в соответствии с новым регламентом. Ознакомиться до 05.06.'},
+      {date:'28.05.2026',text:'Допуск к оружейной комнате временно ограничен. Выдача только по разрешению командира.'}
+    ];
+  }
+  news.forEach(n=>renderNews(n.date,n.text,false));
+}
+function saveNewsToStorage(){
+  const items=document.querySelectorAll('#news-list .news-item');
+  const news=[];
+  items.forEach(item=>{
+    const dateSpan=item.querySelector('.ni-date span');
+    const textDiv=item.querySelector('.ni-text');
+    if(dateSpan && textDiv){
+      news.push({date:dateSpan.textContent,text:textDiv.textContent});
+    }
+  });
+  localStorage.setItem('fsb_news',JSON.stringify(news));
+}
+function addNews(){
+  const inp=document.getElementById('news-input');
+  const text=inp.value.trim();
+  if(!text)return;
+  const now=new Date(),pad=n=>String(n).padStart(2,'0');
+  const date=`${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()}`;
+  renderNews(date,text,true);
+  inp.value='';
+  saveNewsToStorage();
+}
+function deleteNews(btn){
+  const item=btn.closest('.news-item');
+  if(item)item.remove();
+  saveNewsToStorage();
+}
+function renderNews(date,text,prepend){
+  const list=document.getElementById('news-list');
+  const el=document.createElement('div');
+  el.className='news-item';
+  el.innerHTML=`<div class="ni-date"><span>${date}</span><button onclick="deleteNews(this)">[X]</button></div><div class="ni-text">${text}</div>`;
+  if(prepend&&list.firstChild)list.insertBefore(el,list.firstChild);
+  else list.appendChild(el);
+}
+function toggleNews(){document.getElementById('news-panel').classList.toggle('open');document.getElementById('main-wrapper').classList.toggle('panel-open');}
+
+document.getElementById('addNewsBtn').addEventListener('click',addNews);
+
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(m=>closeModal(m.id));});
+
+const SHEET_CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vR537cZC_a8IqsnbHv6swHC2-8bwsmfT-PL5jrPgDpkLcKz5o0BV2sRylq9NZA22o55RZi36aaGf7Id/pub?output=csv';
+const PROXY='https://api.allorigins.win/raw?url=';
+let sheetCache=null;
+
+async function loadAccounts(){
+  if(sheetCache) return sheetCache;
+  try{
+    const response=await fetch(PROXY+encodeURIComponent(SHEET_CSV_URL));
+    const csvText=await response.text();
+    const lines=csvText.split(/\r?\n/);
+    const accounts={};
+    for(let i=1;i<lines.length;i++){
+      const line=lines[i].trim();
+      if(!line) continue;
+      const regex=/(".*?"|[^,]*)(,|$)/g;
+      const fields=[];
+      let match;
+      while((match=regex.exec(line))!==null){
+        let val=match[1].replace(/^"|"$/g,'').trim();
+        fields.push(val);
+      }
+      if(fields.length>=10){
+        const accountNum=fields[9];
+        if(accountNum && accountNum!==''){
+          accounts[accountNum]={
+            nickname: fields[1] || '—',
+            position: fields[2] || '—',
+            department: fields[3] || '—',
+            penalties: fields[5] || 'НЕТ',
+            callsign: fields[8] || '—',
+            account: accountNum
+          };
+        }
+      }
+    }
+    sheetCache=accounts;
+    return accounts;
+  }catch(e){
+    console.error('Ошибка загрузки:',e);
+    return {};
+  }
+}
+
+async function lookupAccount(){
+  const inp=document.getElementById('acc-input');
+  const errDiv=document.getElementById('acc-err');
+  const acc=inp.value.trim();
+  errDiv.classList.remove('show');
+  if(!acc){
+    errDiv.textContent='⚠ ВВЕДИТЕ НОМЕР АККАУНТА';
+    errDiv.classList.add('show');
+    return;
+  }
+  const accounts=await loadAccounts();
+  const user=accounts[acc];
+  if(!user){
+    errDiv.textContent='⚠ АККАУНТ «'+acc+'» НЕ НАЙДЕН. ДОСТУП ОТКЛОНЁН.';
+    errDiv.classList.add('show');
+    return;
+  }
+  renderPersonalModal(user);
+  openModal('m-personal');
+}
+
+function renderPersonalModal(d){
+  const initials=d.nickname!=='—'?d.nickname.substring(0,2).toUpperCase():(d.callsign!=='—'?d.callsign.substring(0,2).toUpperCase():'??');
+  const penaltyStatus=(d.penalties && d.penalties!=='НЕТ' && d.penalties!=='—')?'ИМЕЮТСЯ ВЗЫСКАНИЯ':'БЕЗ ВЗЫСКАНИЙ';
+  const penaltyColor=(d.penalties && d.penalties!=='НЕТ' && d.penalties!=='—')?'#ff8866':'#6eff86';
+  document.getElementById('pc-body').innerHTML=`
+    <div class="pc-head">
+      <div class="pc-avatar">${initials}</div>
+      <div class="pc-id">
+        <h3>${d.nickname}</h3>
+        <div class="pc-call">ПОЗЫВНОЙ: «${d.callsign}»</div>
+        <div class="pc-acc">АККАУНТ: #${d.account}</div>
+      </div>
+    </div>
+    <div class="pc-grid">
+      <div class="pc-stat"><div class="pcs-l">ДОЛЖНОСТЬ</div><div class="pcs-v">${d.position}</div></div>
+      <div class="pc-stat"><div class="pcs-l">ОТДЕЛ / ПОДРАЗДЕЛЕНИЕ</div><div class="pcs-v">${d.department}</div></div>
+      <div class="pc-stat"><div class="pcs-l">ДИСЦИПЛИНАРНЫЕ ВЗЫСКАНИЯ</div><div class="pcs-v" style="color:${penaltyColor}">${penaltyStatus}</div></div>
+      <div class="pc-stat"><div class="pcs-l">ДЕТАЛИ ВЗЫСКАНИЙ</div><div class="pcs-v" style="font-size:12px;">${(d.penalties && d.penalties!=='НЕТ' && d.penalties!=='—')?d.penalties:'НЕТ ДЕЙСТВУЮЩИХ ВЗЫСКАНИЙ'}</div></div>
+    </div>
+    <div class="pc-bars">
+      <div class="pc-bar-row"><div class="pbl"><span>ДОПУСК К ОПЕРАЦИЯМ</span><span>${(d.penalties && d.penalties!=='НЕТ' && d.penalties!=='—')?'ОГРАНИЧЕН':'ПОЛНЫЙ'}</span></div><div class="pc-bar"><div class="pc-bar-fill" style="width:${(d.penalties && d.penalties!=='НЕТ' && d.penalties!=='—')?'45':'94'}%"></div></div></div>
+      <div class="pc-bar-row"><div class="pbl"><span>УРОВЕНЬ ДОПУСКА</span><span>ALPHA</span></div><div class="pc-bar"><div class="pc-bar-fill" style="width:88%"></div></div></div>
+    </div>
+  `;
+}
+
+document.getElementById('searchBtn').addEventListener('click',lookupAccount);
+document.getElementById('acc-input').addEventListener('keydown',e=>{if(e.key==='Enter')lookupAccount();});
+
+setInterval(()=>{const bar=document.getElementById('glitch-bar');if(Math.random()<0.3){bar.style.opacity=(Math.random()*0.8).toFixed(2);}},2000);
+</script>
+</body>
+</html>
